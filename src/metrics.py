@@ -38,5 +38,16 @@ for lo_,hi_ in zip(np.linspace(0,1,11)[:-1],np.linspace(0,1,11)[1:]):
     if m.sum(): ece+=m.mean()*abs((pred[m]==yt[m]).mean()-conf[m].mean())
 out['ece_10bin']=float(ece)
 out['mean_conf']=float(conf.mean())
+# per-class recall/precision on the held-out split
+per=[]
+cm=np.zeros((K,K),int)
+for t,q in zip(yt,pred): cm[t,q]+=1
+for i,c in enumerate(classes):
+    sup=int(cm[i].sum()); tp=int(cm[i,i]); pr=int(cm[:,i].sum())
+    per.append({'material':c,'n':sup,'recall':float(tp/sup) if sup else None,'precision':float(tp/pr) if pr else None})
+out['per_class']=per
+pairs=[{'n':int(cm[i,j]),'true':classes[i],'pred':classes[j]} for i in range(K) for j in range(K) if i!=j and cm[i,j]>0]
+pairs.sort(key=lambda d:-d['n'])
+out['top_confusions']=pairs[:8]
 json.dump(out,open(f'{W}/metrics.json','w'),indent=1)
 print(json.dumps(out,indent=1))

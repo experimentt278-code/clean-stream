@@ -1,96 +1,111 @@
-# Clean Stream — written description (Devpost copy)
+# Clean Stream — Devpost story
 
-## The paragraph the Theme track asks for
+**Track: Theme Track — Rethinking Waste**
 
-**Waste problem.** The bottleneck in recycling is not collection, it is contamination: a recycling
-stream with too much of the wrong material in it cannot be sold or processed, so a whole bale goes to
-landfill, and the people who could prevent that (a building manager, a school caretaker, a small
-drop-off point) have no instrument to tell them what is actually landing in their bin. Clean Stream
-puts the material decision at the point of disposal: it names the material, says whether that item
-belongs in the stream being audited, and logs every scan into a contamination rate. **How we would
-measure whether it worked:** the primary metric is contaminants per 100 scanned items in a given bin
-over a week, before and after the tool is in use, with the same bin and the same population of
-users; secondary metrics are the share of scans the model is confident about (target above 90%) and
-the change in the top contaminating material after targeted signage, which the app names directly
-from its own log. If the rate does not fall over two weeks of real use, the tool has not worked, and
-that is the number we would report either way.
+## Clean Stream in three lines
 
-## Inspiration
+- Point a phone at a waste item. The app names the material and says whether that item belongs in the bin you are auditing.
+- Every scan updates a contamination rate for that bin, so the person who owns the bin can see the number move and see which materials are causing it.
+- The model runs in the browser. No account, no upload, no server, and it keeps working after the first load with no signal.
 
-Recycling fails before the sorting line. Bales get rejected for contamination, and the fix is
-behavioural at the bin, not mechanical at the plant. Big operators have optical sorters and audit
-teams; a housing block or a school has nothing. We wanted to give the smallest operator the same
-kind of instrument, on the phone they already have, with no account, no hardware and no data leaving
-the device.
+## The waste problem, and how we would measure success
 
-## What it does
+**The problem.** Contamination is what breaks recycling, and it is decided at the bin, not at the plant. The US EPA puts it plainly: items that cannot be recycled "can contaminate the recycling stream", "can cause costly damage to the equipment", and "must be sorted out and then sent to landfills, which raises costs for the facility" ([EPA, Frequent Questions on Recycling](https://www.epa.gov/recycle/frequent-questions-recycling)). The Recycling Partnership's national study of US curbside programs measured a first-of-its-kind average inbound contamination rate of **17 percent by weight** ([2020 State of Curbside Recycling Report](https://recyclingpartnership.org/wp-content/uploads/dlm_uploads/2020/02/2020-State-of-Curbside-Recycling.pdf)). Large operators answer this with optical sorters and audit teams. A housing block, a school or a small drop-off point has nothing: no instrument, no feedback, no number.
 
-Clean Stream is a browser app. You choose the stream you are auditing (recycling, organic or
-residual), then scan an item with the camera or a photo. The app returns the material (one of nine
-classes), a verdict for that stream (Accepted, Contaminant, or Check by hand when it is under 60%
-confident), and the top three probabilities so the decision is inspectable rather than a black box.
-Every scan is kept in a local audit log that shows scanned, accepted, contaminants, the contamination
-rate, and which materials are causing it, with a one-click CSV export.
+Clean Stream puts the material decision at the point of disposal and turns it into a measurement. It names the material, says whether that item belongs in the stream being audited, and logs every scan into a contamination rate for that bin.
+
+**How we would know it worked.** Primary metric: **contaminants per 100 scanned items in a given bin over a week**, before and after the tool is in use, with the same bin and the same population of users. We would call it working if that number falls by a third over two weeks of real use and stays down. Secondary metrics: the share of scans the model is confident about (we want above 90% in the field, and we measure 91.8% at our current threshold), and the change in the top contaminating material after targeted signage, which the app names directly from its own log. If the rate does not fall, the tool has not worked, and that is the number we would report.
+
+## What it is, and who it is for
+
+Clean Stream is a browser app with no backend. The person holding the phone is a building manager, a caretaker, a cleaner, a teacher or a volunteer at a drop-off point: someone responsible for a bin who has no audit budget and no hardware.
+
+1. Choose the stream you are auditing: recycling, organic or residual.
+2. Scan an item with the camera or a photo.
+3. Get the material (one of nine classes), a verdict for that stream (Accepted, Contaminant, or Check by hand when the model is under 60% confident), and the top three probabilities, so the decision is inspectable instead of a black box.
+4. The audit panel shows scanned, accepted, contaminants, the contamination rate, and which materials are causing it, with a one-click CSV export.
+
+Nothing is uploaded. The audit log lives in the browser's local storage, and the model is fetched once and then served from the cache, so it works in a basement bin room with no signal.
 
 ## How we built it
 
-The classifier is a frozen MobileNetV2 backbone (ONNX) with a small MLP head trained on top of its
-1280-dimensional embeddings. The backbone runs in the browser through onnxruntime-web with the wasm
-backend, so inference is local and the photo never leaves the device.
+The classifier is a frozen MobileNetV2 backbone exported to ONNX, plus a small MLP head trained on its 1280-dimensional embeddings. The backbone runs in the browser through onnxruntime-web with the WebAssembly backend (single-threaded, SIMD), so inference is local.
 
-Training data is RealWaste: 4,752 real waste photos taken at a landfill, nine material classes. We
-split by photo (70/15/15), used horizontal flips of the training photos as augmentation, extracted
-embeddings once (about 45 seconds for the whole dataset on a single CPU core), and trained the head
-with a softmax loss and weight decay. The head is 1 MB of JSON, which is why the whole app
-ships without a server.
+Training data is RealWaste: 4,752 real waste photos taken at a landfill, nine material classes. We split by photo (70/15/15), used horizontal flips of the training photos as augmentation, extracted embeddings once, and trained the head with a softmax loss and weight decay. The head is 1 MB of JSON, which is why the whole app ships without a server.
 
-The interesting part was not the accuracy, it was making the app refuse to guess. We measured the
-confidence curve on the held-out set and set the "check by hand" threshold at 0.6, which keeps about
-92% of items at 88% material accuracy and 97% bin accuracy. Below that the app says so.
+The interesting part was not the accuracy, it was making the app refuse to guess. We measured the confidence curve on the held-out set and set the "check by hand" threshold at 0.6.
+
+## Measured results
+
+All numbers below are on the 717 held-out photos, which the head never saw during training. `docs/metrics.json` holds the raw values and `src/metrics.py` regenerates them.
+
+| Metric | Value |
+| --- | --- |
+| Material, top-1 | 84.2% |
+| Stream (bin), top-1 | 95.0% |
+| Calibration error (10-bin ECE) | 0.06 |
+| Mean confidence | 0.90 |
+
+Per class, with the number of held-out photos in each:
+
+| Material | Held-out photos | Recall | Precision |
+| --- | --- | --- | --- |
+| Cardboard | 70 | 82.9% | 82.9% |
+| Food Organics | 62 | 87.1% | 93.1% |
+| Glass | 63 | 74.6% | 81.0% |
+| Metal | 119 | 82.4% | 83.8% |
+| Miscellaneous Trash | 75 | 73.3% | 78.6% |
+| Paper | 75 | 90.7% | 87.2% |
+| Plastic | 139 | 87.1% | 82.9% |
+| Textile Trash | 48 | 83.3% | 87.0% |
+| Vegetation | 66 | 95.5% | 85.1% |
+
+The confusions that matter are Metal with Plastic (10 and 8 photos), Glass with Metal and Plastic (7 and 6), and Food Organics with Vegetation (6). That is why the app shows the top three probabilities instead of one label, and why the stream decision is measured separately: for the person auditing a bin, "plastic or metal" rarely changes the verdict, but "is it organic" does.
+
+The confidence gate, measured on the same held-out set:
+
+| Threshold | Share of scans answered | Material accuracy | Stream accuracy |
+| --- | --- | --- | --- |
+| 0.5 | 96.5% | 85.8% | 95.5% |
+| **0.6 (shipped)** | **91.8%** | **88.3%** | **96.7%** |
+| 0.7 | 86.5% | 90.2% | 97.4% |
+| 0.8 | 79.4% | 93.0% | 97.5% |
+
+At the shipped threshold the app answers about 92% of items and sends the rest to a human, with 88.3% material accuracy and 96.7% stream accuracy on what it does answer.
+
+Runtime, measured rather than estimated:
+
+- First load: **15.7 MB over the wire** (the wasm runtime compresses to about 3 MB, the ONNX backbone is 12.7 MB, the head 1 MB), then everything comes from the browser cache.
+- Model ready: **2.1 s** after load on a desktop CPU.
+- One photo: **186 ms** per scan on a desktop CPU in headless Chrome.
+
+## What it does not do
+
+- **Nine classes, no "other".** The model can only answer with one of the nine RealWaste materials. An item outside those classes (a battery, a nappy, a crisp packet, a coffee cup) will still get one of the nine labels. The 0.6 confidence gate catches some of these and says "check by hand", but not all of them. We did not add a tenth "unknown" class because we have no honest data to train it on; the right fix is a small set of out-of-distribution photos from the bins we would pilot in, and that is the next step.
+- **Domain shift.** RealWaste photos were taken at an Australian landfill, mostly single items on a plain background. A phone photo of a dirty item in a real bin is harder, and our held-out numbers come from the same dataset, so they are an upper bound on field accuracy. We say this rather than quote 84% as if it were field performance.
+- **Desktop numbers.** The 186 ms and 2.1 s were measured on a desktop CPU. A mid-range phone will be slower; we have not measured one yet and we are not going to claim a number we did not take.
+- **Browser support.** It needs WebAssembly SIMD, which current Chrome, Edge, Firefox and Safari all have. It has only been tested in Chrome.
+- **No camera on desktop.** Without a camera it falls back to choosing a photo, which is how the sample images work.
 
 ## Challenges
 
-- Domain honesty: it is easy to report 95% and hide that the model is guessing on dark, cluttered
-  photos. We report material and bin accuracy separately, with the confidence curve, because the bin
-  decision is what the user acts on.
-- Porting to the browser: the same preprocessing has to run in canvas and in Python, or the model
-  drifts. We ship a selftest (`app/#selftest`) that runs 18 photos through the browser pipeline and
-  compares them with the Python predictions; 17 match exactly, and the one difference is a
-  low-confidence item that both versions send to "check by hand".
-- No backend at all: the audit log is localStorage, the model is a static file, and a service worker
-  caches the page, runtime and weights, so after one visit the app opens and scans with the network
-  switched off. We test that with the network actually off, not by assuming it.
-
-## Accomplishments
-
-- A real, measured model, not a mock: 84.2% material top-1, 95.0% bin accuracy, ECE 0.06 on 717
-  held-out photos.
-- An honest uncertainty rule that sends 8% of items to a human instead of mislabelling them.
-- A complete loop: scan, verdict, log, rate, breakdown, export. No placeholder screens.
-- Runs on a phone browser with no install and no account.
+- **Making it refuse.** The hard part was not getting to 84%; it was deciding when to say nothing. We measured the confidence curve, chose the gate, and then had to make the UI honest about it: the "check by hand" state has to look like a first-class answer, not an error.
+- **Shipping a model to a browser.** The runtime and the backbone are the whole download. We cut the first load from 37.5 MB to 15.7 MB by shipping the WebAssembly-only runtime instead of the bundle that carries WebGPU, and by keeping the head out of the graph.
+- **Offline that actually works.** A cache-first service worker made updates invisible: the browser kept serving the old page after a deploy. It now fetches the page network-first and keeps the model and runtime cache-first, and there is an automated test that boots the app with the network off and runs a scan.
 
 ## What we learned
 
-The bin decision is much more robust than the material decision (95% vs 84%), which changed how we
-designed the UI: lead with the bin, keep the material as the explanation. And calibration mattered
-more than raw accuracy: a confident wrong answer costs trust, an "I am not sure" costs nothing.
+The measured confidence curve is more useful than the accuracy number. A model that is right 84% of the time and knows when it is unsure is usable by a caretaker; one that is right 84% of the time and always sounds certain is not. The second thing we learned is that the stream decision, not the material label, is what the person at the bin actually needs, and it is the easier of the two to get right (95.0% against 84.2%).
 
 ## What's next
 
-1. Polymer-level classes (PET, HDPE, PP) and a residue check, which is where real contamination
-   actually lives.
-2. Several bins per site with a QR label, so one building sees one dashboard.
-3. Fine-tune the backbone on photos from the site itself; a few hundred labelled items is enough.
-4. A weekly report a building can hand to its waste contractor, with the contamination rate and the
-   top offender named.
+1. **A two-week pilot in one bin room**, with the contaminants-per-100-scans number reported before and after, whatever it says.
+2. **Out-of-distribution data** from that pilot, so "not one of the nine" becomes a real answer instead of a hope.
+3. **A phone measurement**: latency and battery on a mid-range Android device, since that is the hardware the user actually holds.
+4. **Quantized backbone** to cut the 12.7 MB download, with the accuracy cost measured on the same 717 photos rather than assumed.
 
-## Built with
+## Reproduce it
 
-onnxruntime-web, ONNX, MobileNetV2, Python, NumPy, Pillow, JavaScript, HTML, CSS, RealWaste dataset.
-
-## Honest note on how it was built
-
-An AI agent wrote the implementation (data pipeline, training and evaluation scripts, the app, this
-writeup) under human direction: the human set the goal, the constraints (free, no accounts, no
-personal data, nothing public before review) and the review bar. All accuracy numbers in this
-submission are produced by code in the repo.
+- The app: `app/index.html`, no build step.
+- The numbers: `python3 src/metrics.py` regenerates `docs/metrics.json` (per-class recall and precision, the confidence curve, the stream confusion matrix) from the extracted embeddings and labels in `work/`; `node tools/e2e.js` runs the 18-check end-to-end pass against the real app in a real browser; `node tools/offline.js` proves the offline boot and scan.
+- The model: `src/extract.py` (embeddings), `src/train.py` (head), `src/metrics.py` (measurement).
