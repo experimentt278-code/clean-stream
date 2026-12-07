@@ -1,0 +1,106 @@
+[
+ {
+  "id": "b01",
+  "label": "problem",
+  "words": 46,
+  "secs": 14.57,
+  "text": "Recycling rarely fails at the sorting machine. It fails before it: a bale with too much of the wrong material can't be sold, so it goes to landfill. The people who could prevent that have no instrument to tell them what is landing in the bin.",
+  "audio_s": 14.32
+ },
+ {
+  "id": "b02",
+  "label": "what it is",
+  "words": 42,
+  "secs": 14.93,
+  "text": "Clean Stream is that instrument. Pick the stream you're auditing, scan an item, and it tells you the material, whether it belongs, and how confident it is. It runs in the browser: no account, no upload, the photo never leaves the phone.",
+  "audio_s": 14.68
+ },
+ {
+  "id": "b03",
+  "label": "app, empty state",
+  "words": 4,
+  "secs": 2.17,
+  "text": "Auditing a recycling stream.",
+  "audio_s": 1.92
+ },
+ {
+  "id": "b04",
+  "label": "plastic accepted",
+  "words": 18,
+  "secs": 7.65,
+  "text": "Plastic caps: accepted. It shows what else it considered, so the decision is inspectable, not a black box.",
+  "audio_s": 7.4
+ },
+ {
+  "id": "b05",
+  "label": "glass as contaminant",
+  "words": 18,
+  "secs": 9.73,
+  "text": "Now auditing the organic stream. Glass is recyclable, so here it is a contaminant, at ninety-four percent confidence.",
+  "audio_s": 9.48
+ },
+ {
+  "id": "b06",
+  "label": "check by hand",
+  "words": 16,
+  "secs": 6.13,
+  "text": "And when it isn't sure, it doesn't guess. Under sixty percent, it says check by hand.",
+  "audio_s": 5.88
+ },
+ {
+  "id": "b07",
+  "label": "the audit",
+  "words": 23,
+  "secs": 9.41,
+  "text": "Every scan becomes a number a building can track: contaminants per hundred items, and which material causes them. One click exports the week.",
+  "audio_s": 9.16
+ },
+ {
+  "id": "b08",
+  "label": "how it works, part 1",
+  "words": 19,
+  "secs": 8.93,
+  "text": "The photo is cropped and normalised in the browser, then a frozen MobileNetV2 turns it into a twelve-hundred-and-eighty-number fingerprint.",
+  "audio_s": 8.68
+ },
+ {
+  "id": "b09",
+  "label": "how it works, part 2",
+  "words": 29,
+  "secs": 10.69,
+  "text": "A small head we trained maps that to nine materials, then to a bin decision. The whole model is fifteen megabytes of static files, with no server behind it.",
+  "audio_s": 10.44
+ },
+ {
+  "id": "b10",
+  "label": "the numbers",
+  "words": 28,
+  "secs": 13.69,
+  "text": "Trained on four thousand seven hundred and fifty-two real waste photos, measured on seven hundred and seventeen held out: eighty-four percent material accuracy, ninety-five percent correct bin decisions.",
+  "audio_s": 13.44
+ },
+ {
+  "id": "b11",
+  "label": "verification",
+  "words": 29,
+  "secs": 11.21,
+  "text": "The browser version is checked, not assumed: the same eighteen photos through both pipelines, seventeen identical, and the difference is a low-confidence item both versions send to a human.",
+  "audio_s": 10.96
+ },
+ {
+  "id": "b12",
+  "label": "limits",
+  "words": 24,
+  "secs": 9.45,
+  "text": "It can't yet tell PET from HDPE, it doesn't see food residue, and a cluttered bag is harder than anything in our test set.",
+  "audio_s": 9.2
+ },
+ {
+  "id": "b13",
+  "label": "next and the metric",
+  "words": 46,
+  "secs": 17.44,
+  "text": "Next: polymer-level classes, a residue check, fine-tuning on site photos. And the metric we would hold ourselves to is contaminants per hundred items, same bin, two weeks of real use. If that rate doesn't fall, the tool hasn't worked, and that is what we would report.",
+  "audio_s": 17.44
+ }
+]

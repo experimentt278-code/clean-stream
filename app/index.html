@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Clean Stream: on-device waste sorting and contamination audit for recycling streams.">
+<title>Clean Stream — sorting audit</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark"></span>Clean Stream</div>
+  <h1>Sort the item. Audit the stream.</h1>
+  <p class="lede">Point a phone at a waste item and get its material, the stream it belongs in, and a running contamination rate for the bin room. The model runs in the browser: photos never leave the device.</p>
+</header>
+
+<main>
+  <section class="card">
+    <div class="stream-row">
+      <span class="row-label">Auditing stream</span>
+      <div class="chips" id="streamChips" role="group" aria-label="Stream being audited">
+        <button class="chip is-active" data-stream="recycle">Recycling</button>
+        <button class="chip" data-stream="organic">Organic</button>
+        <button class="chip" data-stream="residual">Residual</button>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <img id="preview" alt="Scanned item" hidden>
+      <div class="placeholder" id="placeholder">
+        <svg class="ph-icon" viewBox="0 0 48 48" aria-hidden="true">
+          <defs>
+            <linearGradient id="phg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6ece8"/>
+            </linearGradient>
+          </defs>
+          <rect x="1" y="1" width="46" height="46" rx="15" fill="url(#phg)" stroke="rgba(16,34,28,.10)"/>
+          <rect x="12" y="16" width="24" height="17" rx="4.5" fill="none" stroke="#7d8f88" stroke-width="1.6"/>
+          <circle cx="24" cy="24.5" r="4.6" fill="none" stroke="#7d8f88" stroke-width="1.6"/>
+          <path d="M19 16l1.6-2.4h6.8L29 16" fill="none" stroke="#7d8f88" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span>No item scanned yet</span>
+      </div>
+      <div class="busy" id="busy" hidden>Reading item…</div>
+    </div>
+
+    <div class="actions">
+      <label class="btn primary" for="file">Scan item</label>
+      <input id="file" type="file" accept="image/*" capture="environment" hidden>
+      <button class="btn ghost" id="sampleBtn" type="button">Try a sample</button>
+    </div>
+
+    <div class="verdict" id="verdict" hidden>
+      <div class="verdict-head">
+        <span class="badge" id="badge">—</span>
+        <span class="conf" id="conf"></span>
+      </div>
+      <div class="material" id="material">—</div>
+      <p class="explain" id="explain"></p>
+      <div class="probs" id="probs"></div>
+    </div>
+  </section>
+
+  <section class="card audit">
+    <div class="audit-head">
+      <h2>Stream audit</h2>
+      <div class="audit-actions">
+        <button class="btn tiny" id="exportBtn" type="button">Export CSV</button>
+        <button class="btn tiny ghost" id="resetBtn" type="button">Reset</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="n" id="statScanned">0</span><span class="k">scanned</span></div>
+      <div class="stat"><span class="n ok" id="statAccepted">0</span><span class="k">accepted</span></div>
+      <div class="stat"><span class="n bad" id="statContam">0</span><span class="k">contaminants</span></div>
+      <div class="stat"><span class="n" id="statRate">–</span><span class="k">contamination rate</span></div>
+    </div>
+    <p class="note" id="rateNote">Rate is contaminants divided by items the model was confident about. Items it flags as uncertain are counted separately and left out of the rate.</p>
+    <div class="bars" id="bars"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Model: MobileNetV2 embeddings + a trained classifier head, 9 materials, measured on held-out photos from the RealWaste dataset. Everything runs locally; the audit log lives in this browser only.</p>
+</footer>
+
+<script src="vendor/ort.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

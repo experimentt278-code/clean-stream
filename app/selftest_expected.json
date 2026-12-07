@@ -1,0 +1,92 @@
+{
+ "cardboard_Cardboard_310.jpg": {
+  "true": "Cardboard",
+  "pred": "Cardboard",
+  "conf": 0.9926
+ },
+ "cardboard_Cardboard_110.jpg": {
+  "true": "Cardboard",
+  "pred": "Cardboard",
+  "conf": 0.4641
+ },
+ "food_organics_Food Organics_259.jpg": {
+  "true": "Food Organics",
+  "pred": "Food Organics",
+  "conf": 0.9983
+ },
+ "food_organics_Food Organics_215.jpg": {
+  "true": "Food Organics",
+  "pred": "Food Organics",
+  "conf": 0.9875
+ },
+ "glass_Glass_392.jpg": {
+  "true": "Glass",
+  "pred": "Glass",
+  "conf": 0.7838
+ },
+ "glass_Glass_199.jpg": {
+  "true": "Glass",
+  "pred": "Glass",
+  "conf": 0.9932
+ },
+ "metal_Metal_754.jpg": {
+  "true": "Metal",
+  "pred": "Metal",
+  "conf": 0.9902
+ },
+ "metal_Metal_727.jpg": {
+  "true": "Metal",
+  "pred": "Metal",
+  "conf": 0.7453
+ },
+ "miscellaneous_trash_Miscellaneous Trash_345.jpg": {
+  "true": "Miscellaneous Trash",
+  "pred": "Miscellaneous Trash",
+  "conf": 0.9746
+ },
+ "miscellaneous_trash_Miscellaneous Trash_254.jpg": {
+  "true": "Miscellaneous Trash",
+  "pred": "Metal",
+  "conf": 0.7534
+ },
+ "paper_Paper_386.jpg": {
+  "true": "Paper",
+  "pred": "Paper",
+  "conf": 0.984
+ },
+ "paper_Paper_35.jpg": {
+  "true": "Paper",
+  "pred": "Paper",
+  "conf": 0.999
+ },
+ "plastic_Plastic_649.jpg": {
+  "true": "Plastic",
+  "pred": "Plastic",
+  "conf": 1.0
+ },
+ "plastic_Plastic_96.jpg": {
+  "true": "Plastic",
+  "pred": "Plastic",
+  "conf": 0.8688
+ },
+ "textile_trash_Textile Trash_92.jpg": {
+  "true": "Textile Trash",
+  "pred": "Textile Trash",
+  "conf": 0.9998
+ },
+ "textile_trash_Textile Trash_185.jpg": {
+  "true": "Textile Trash",
+  "pred": "Textile Trash",
+  "conf": 0.9991
+ },
+ "vegetation_Vegetation_263.jpg": {
+  "true": "Vegetation",
+  "pred": "Vegetation",
+  "conf": 0.9262
+ },
+ "vegetation_Vegetation_201.jpg": {
+  "true": "Vegetation",
+  "pred": "Vegetation",
+  "conf": 0.9413
+ }
+}

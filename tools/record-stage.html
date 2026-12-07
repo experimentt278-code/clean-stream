@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clean Stream — recording stage</title>
+<style>
+  /* Stage: same recycled-paper light as the app, so the video and the product
+     read as one thing. Grain, soft top light, and a phone that sits on the
+     surface rather than floating on a flat fill. */
+  html, body { margin:0; width:1920px; height:1080px; overflow:hidden; color:#0f1a17;
+    font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(90% 70% at 8% -14%, #ffffff 0%, rgba(255,255,255,0) 58%),
+      radial-gradient(70% 60% at 102% 4%, #e7f2ec 0%, rgba(231,242,236,0) 62%),
+      linear-gradient(180deg,#f6f9f6 0%,#eef3ef 52%,#e8eeea 100%); }
+  body::before {
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
+    background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
+    background-size:180px 180px; opacity:.05; mix-blend-mode:multiply;
+  }
+  .left { position:absolute; left:112px; top:0; width:1052px; height:1080px; display:flex;
+    flex-direction:column; justify-content:center; gap:22px; z-index:2; }
+  .brand { font-weight:700; font-size:18px; letter-spacing:.2em; color:#0b6b4b; display:flex; align-items:center; gap:12px; }
+  .brand::before { content:""; width:14px; height:14px; border-radius:50%;
+    background:radial-gradient(circle at 32% 28%,#3ec48c,#12946a 46%,#0b6b4b 100%);
+    box-shadow:0 0 0 1px rgba(11,107,75,.25), 0 2px 8px -2px rgba(11,107,75,.6); }
+  .kicker { font-size:21px; color:#7e8f89; letter-spacing:.12em; text-transform:uppercase; font-weight:600; }
+  .head { font-size:46px; line-height:1.15; font-weight:700; letter-spacing:-.028em; color:#0f1a17; }
+  .body { font-size:32px; line-height:1.46; color:#4f605a; white-space:pre-line; letter-spacing:-.005em; }
+  .foot { font-size:17px; color:#93a19b; margin-top:14px; padding-top:16px; border-top:1px solid rgba(16,34,28,.1); }
+  .phone { position:absolute; right:86px; top:20px; width:580px; height:1040px;
+    border-radius:56px; padding:16px; box-sizing:border-box;
+    background:linear-gradient(158deg,#3a4643 0%,#121a18 42%,#0b1210 70%,#232d2a 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.35),
+      inset 0 -1px 0 rgba(255,255,255,.12),
+      0 0 0 1px rgba(6,14,11,.55),
+      0 24px 44px -18px rgba(12,30,24,.42),
+      0 64px 90px -46px rgba(12,30,24,.55);
+    z-index:2; }
+  .phone::after { /* contact shadow on the paper */
+    content:""; position:absolute; left:6%; right:6%; bottom:-42px; height:64px; border-radius:50%;
+    background:radial-gradient(ellipse at 50% 40%, rgba(12,30,24,.34), rgba(12,30,24,0) 70%);
+    filter:blur(6px); z-index:-1; }
+  .screen { position:relative; width:548px; height:1008px; border-radius:42px; overflow:hidden;
+    background:#fff; box-shadow:inset 0 0 0 1px rgba(255,255,255,.5), inset 0 2px 10px rgba(6,14,11,.28); }
+  .screen::before { /* dynamic island */
+    content:""; position:absolute; left:50%; top:12px; transform:translateX(-50%);
+    width:104px; height:26px; border-radius:999px; background:#0b1210; z-index:3;
+    box-shadow:inset 0 1px 2px rgba(255,255,255,.12); }
+  iframe { width:442px; height:812px; border:0; display:block; transform:scale(1.24); transform-origin:0 0; }
+  .slide { position:absolute; inset:0; display:none; padding:110px 140px; box-sizing:border-box;
+    flex-direction:column; justify-content:center; gap:26px; z-index:3;
+    background:
+      radial-gradient(80% 60% at 6% -10%, #ffffff 0%, rgba(255,255,255,0) 60%),
+      radial-gradient(60% 50% at 100% 0%, #e7f2ec 0%, rgba(231,242,236,0) 60%),
+      linear-gradient(180deg,#f7faf7 0%,#eef3ef 60%,#e9efeb 100%); }
+  .slide.on { display:flex; }
+  .slide .brand { font-size:19px; }
+  .slide .kicker { font-size:22px; }
+  .slide .body { font-size:54px; line-height:1.32; max-width:1540px; color:#16241f; letter-spacing:-.02em; }
+  .slide .foot { position:absolute; left:140px; bottom:104px; font-size:19px; border:0; padding:0; }
+</style>
+</head>
+<body>
+  <div class="left" id="copy">
+    <div class="brand">CLEAN STREAM</div>
+    <div class="kicker" id="kicker"></div>
+    <div class="head" id="head"></div>
+    <div class="body" id="body"></div>
+    <div class="foot" id="foot"></div>
+  </div>
+  <div class="phone" id="phone">
+    <div class="screen"><iframe id="app" src="../app/index.html"></iframe></div>
+  </div>
+  <div class="slide" id="slide">
+    <div class="brand">CLEAN STREAM</div>
+    <div class="kicker" id="skicker"></div>
+    <div class="body" id="sbody"></div>
+    <div class="foot" id="sfoot"></div>
+  </div>
+</body>
+</html>
