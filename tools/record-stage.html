@@ -60,6 +60,45 @@
   .slide .kicker { font-size:22px; }
   .slide .body { font-size:54px; line-height:1.32; max-width:1540px; color:#16241f; letter-spacing:-.02em; }
   .slide .foot { position:absolute; left:140px; bottom:104px; font-size:19px; border:0; padding:0; }
+
+  /* --- problem opener (b01): the failure as one number and a chain, revealed
+     in three steps, so the first seconds carry one idea instead of a paragraph. */
+  #problem { position:absolute; inset:0; display:none; z-index:4;
+    background:
+      radial-gradient(80% 60% at 6% -10%, #ffffff 0%, rgba(255,255,255,0) 60%),
+      radial-gradient(60% 50% at 100% 0%, #e7f2ec 0%, rgba(231,242,236,0) 60%),
+      linear-gradient(180deg,#f7faf7 0%,#eef3ef 60%,#e9efeb 100%); }
+  #problem.on { display:block; }
+  #problem::before { content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n2)' opacity='.42'/%3E%3C/svg%3E");
+    background-size:180px 180px; opacity:.05; mix-blend-mode:multiply; }
+  .p-brand { position:absolute; left:112px; top:92px; }
+  .p-stat { position:absolute; left:104px; top:158px; display:flex; align-items:baseline; }
+  .p-num { font-size:340px; line-height:.82; font-weight:800; letter-spacing:-.06em; font-variant-numeric:tabular-nums;
+    background:linear-gradient(176deg,#101c18 0%,#143c2d 54%,#0b6b4b 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .p-unit { font-size:150px; font-weight:800; letter-spacing:-.05em; color:#0b6b4b; margin-left:6px; }
+  .p-sub { position:absolute; left:112px; top:520px; width:900px; font-size:40px; line-height:1.28;
+    color:#22322c; letter-spacing:-.017em; }
+  .p-src { position:absolute; left:112px; top:664px; font-size:20px; color:#8b9a94; letter-spacing:.005em; }
+  .p-cap { position:absolute; right:112px; top:300px; width:600px; padding:38px 40px; border-radius:24px;
+    font-size:29px; line-height:1.44; color:#2c3b35; letter-spacing:-.005em;
+    opacity:0; transform:translateY(16px); transition:opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1);
+    background:linear-gradient(180deg, rgba(255,255,255,.9), rgba(250,253,251,.74));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 1px rgba(16,34,28,.07), 0 24px 50px -30px rgba(12,30,24,.45); }
+  #problem.r3 .p-cap { opacity:1; transform:none; }
+  .p-chain { position:absolute; left:112px; right:112px; bottom:104px; display:flex; align-items:center;
+    opacity:0; transform:translateY(16px); transition:opacity .75s cubic-bezier(.2,.7,.2,1), transform .75s cubic-bezier(.2,.7,.2,1); }
+  #problem.r2 .p-chain { opacity:1; transform:none; }
+  .p-chip { padding:22px 30px; border-radius:18px; font-size:29px; font-weight:600; color:#16241f; white-space:nowrap;
+    background:linear-gradient(180deg,#ffffff,#f2f6f3);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 1px rgba(16,34,28,.08), 0 12px 26px -16px rgba(12,30,24,.38); }
+  .p-chip.bad { color:#7a1f14; background:linear-gradient(180deg,#fff7f5,#fbe9e5);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 1px rgba(122,31,20,.17), 0 12px 26px -16px rgba(122,31,20,.38); }
+  .p-arrow { flex:1; position:relative; height:2px; margin:0 18px;
+    background:linear-gradient(90deg, rgba(16,34,28,.06), rgba(16,34,28,.24), rgba(16,34,28,.06)); }
+  .p-arrow::after { content:""; position:absolute; right:-1px; top:-5px; width:11px; height:11px;
+    border-right:2px solid rgba(16,34,28,.42); border-bottom:2px solid rgba(16,34,28,.42); transform:rotate(-45deg); }
 </style>
 </head>
 <body>
@@ -78,6 +117,22 @@
     <div class="kicker" id="skicker"></div>
     <div class="body" id="sbody"></div>
     <div class="foot" id="sfoot"></div>
+  </div>
+
+  <div id="problem">
+    <div class="brand p-brand">CLEAN STREAM</div>
+    <div class="kicker" style="position:absolute;left:112px;top:126px;">The problem</div>
+    <div class="p-stat"><span class="p-num">17</span><span class="p-unit">%</span></div>
+    <div class="p-sub">average inbound contamination rate in US curbside recycling, by weight</div>
+    <div class="p-src">The Recycling Partnership, 2020 State of Curbside Recycling Report</div>
+    <div class="p-cap" id="pcap"></div>
+    <div class="p-chain">
+      <div class="p-chip">too much of the wrong material</div>
+      <div class="p-arrow"></div>
+      <div class="p-chip bad">the bale can't be sold</div>
+      <div class="p-arrow"></div>
+      <div class="p-chip bad">it goes to landfill</div>
+    </div>
   </div>
 </body>
 </html>

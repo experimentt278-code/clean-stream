@@ -16,7 +16,7 @@ const KICKER = {
   b13: 'The metric',
 };
 const ACTIONS = {
-  b01: { kind: 'slide', foot: 'Arbiter Hacks V1  ·  Theme track: Rethinking Waste' },
+  b01: { kind: 'problem' },
   b02: { kind: 'slide', foot: 'Runs entirely in the browser' },
   b03: { kind: 'app' },
   b04: { kind: 'app', scan: 'plastic_Plastic_649.jpg' },
@@ -55,18 +55,29 @@ const ACTIONS = {
   app = await getApp();
 
   const showSlide = (kicker, body, foot) => page.evaluate((k, b, f) => {
+    document.getElementById('problem').classList.remove('on', 'r2', 'r3');
     document.getElementById('slide').classList.add('on');
     document.getElementById('skicker').textContent = k || '';
     document.getElementById('sbody').textContent = b || '';
     document.getElementById('sfoot').textContent = f || '';
   }, kicker, body, foot);
   const showApp = (kicker, body, foot) => page.evaluate((k, b, f) => {
+    document.getElementById('problem').classList.remove('on', 'r2', 'r3');
     document.getElementById('slide').classList.remove('on');
     document.getElementById('kicker').textContent = k || '';
     document.getElementById('head').textContent = '';
     document.getElementById('body').textContent = b || '';
     document.getElementById('foot').textContent = f || '';
   }, kicker, body, foot);
+
+  const showProblem = (caption) => page.evaluate((cap) => {
+    const p = document.getElementById('problem');
+    document.getElementById('slide').classList.remove('on');
+    document.getElementById('pcap').textContent = cap || '';
+    p.classList.remove('r2', 'r3');
+    p.classList.add('on');
+  }, caption);
+  const reveal = (cls) => page.evaluate((c) => document.getElementById('problem').classList.add(c), cls);
 
   const t0 = Date.now();
   const frames = [];
@@ -92,7 +103,13 @@ const ACTIONS = {
   for (const beat of beats.slice(start, end + 1)) {
     const act = ACTIONS[beat.id];
     const tBeat = Date.now();
-    if (act.kind === 'slide') await showSlide(KICKER[beat.id], beat.text, act.foot);
+    if (act.kind === 'problem') {
+      // one idea at a time: the number, then the consequence chain, then the
+      // narration caption. All inside the beat, not extra seconds.
+      await showProblem(beat.text);
+      await sleep(2200); await reveal('r2');
+      await sleep(3300); await reveal('r3');
+    } else if (act.kind === 'slide') await showSlide(KICKER[beat.id], beat.text, act.foot);
     else {
       await showApp(KICKER[beat.id], beat.text, act.foot || '');
       if (act.stream) {

@@ -23,3 +23,9 @@ tools/dbg.js
 tools/narrow.js
 tools/busy.js
 tools/stagecheck.js
+
+_ood/
+tools/timing_tmp.js
+video/*.mp4
+video/opener/
+video/opener_concat*.txt
