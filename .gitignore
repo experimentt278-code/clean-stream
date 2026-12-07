@@ -14,8 +14,6 @@ video/v16*.mp4
 video/concat*.txt
 review/
 video/clean-stream-demo-16x9-v1-old.mp4
-app/vendor/ort-wasm-simd-threaded.jsep.mjs
-app/vendor/ort-wasm-simd-threaded.jsep.wasm
 video/audio/
 video/merged16.txt
 work/
