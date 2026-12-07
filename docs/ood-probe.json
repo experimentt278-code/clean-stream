@@ -1,0 +1,115 @@
+{
+ "n": 18,
+ "above_gate": 15,
+ "accepted_recycling": 11,
+ "rows": [
+  {
+   "file": "battery_alkaline_0.jpg",
+   "material": "Miscellaneous Trash",
+   "conf": 0.637,
+   "verdict_recycle": "contaminant"
+  },
+  {
+   "file": "battery_alkaline_1.jpg",
+   "material": "Metal",
+   "conf": 0.909,
+   "verdict_recycle": "accept"
+  },
+  {
+   "file": "battery_lithium_0.jpg",
+   "material": "Cardboard",
+   "conf": 0.912,
+   "verdict_recycle": "accept"
+  },
+  {
+   "file": "battery_lithium_1.jpg",
+   "material": "Cardboard",
+   "conf": 0.992,
+   "verdict_recycle": "accept"
+  },
+  {
+   "file": "brick_0.jpg",
+   "material": "Cardboard",
+   "conf": 0.765,
+   "verdict_recycle": "accept"
+  },
+  {
+   "file": "brick_1.jpg",
+   "material": "Miscellaneous Trash",
+   "conf": 0.612,
+   "verdict_recycle": "contaminant"
+  },
+  {
+   "file": "ceramic_mug_0.jpg",
+   "material": "Plastic",
+   "conf": 0.653,
+   "verdict_recycle": "accept"
+  },
+  {
+   "file": "ceramic_mug_1.jpg",
+   "material": "Metal",
+   "conf": 0.931,
+   "verdict_recycle": "accept"
+  },
+  {
+   "file": "coffee_cup_0.jpg",
+   "material": "Plastic",
+   "conf": 0.845,
+   "verdict_recycle": "accept"
+  },
+  {
+   "file": "coffee_cup_1.jpg",
+   "material": "Cardboard",
+   "conf": 0.934,
+   "verdict_recycle": "accept"
+  },
+  {
+   "file": "lightbulb_0.jpg",
+   "material": "Vegetation",
+   "conf": 0.331,
+   "verdict_recycle": "check"
+  },
+  {
+   "file": "lightbulb_1.jpg",
+   "material": "Metal",
+   "conf": 0.812,
+   "verdict_recycle": "accept"
+  },
+  {
+   "file": "nappy_0.jpg",
+   "material": "Miscellaneous Trash",
+   "conf": 0.967,
+   "verdict_recycle": "contaminant"
+  },
+  {
+   "file": "nappy_1.jpg",
+   "material": "Miscellaneous Trash",
+   "conf": 0.936,
+   "verdict_recycle": "contaminant"
+  },
+  {
+   "file": "plastic_bag_0.jpg",
+   "material": "Paper",
+   "conf": 0.878,
+   "verdict_recycle": "accept"
+  },
+  {
+   "file": "plastic_bag_1.jpg",
+   "material": "Paper",
+   "conf": 0.886,
+   "verdict_recycle": "accept"
+  },
+  {
+   "file": "styrofoam_0.jpg",
+   "material": "Plastic",
+   "conf": 0.548,
+   "verdict_recycle": "check"
+  },
+  {
+   "file": "styrofoam_1.jpg",
+   "material": "Cardboard",
+   "conf": 0.521,
+   "verdict_recycle": "check"
+  }
+ ]
+}
