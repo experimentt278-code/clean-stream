@@ -25,7 +25,7 @@ const MATERIALS = {
 };
 
 const el = (id) => document.getElementById(id);
-const state = { stream: 'recycle', head: null, session: null, log: loadLog(), busy: false };
+const state = { stream: 'recycle', head: null, session: null, log: loadLog(), busy: false, modelError: null };
 
 function loadLog() {
   try {
@@ -63,6 +63,44 @@ async function loadModels() {
   state.head = head;
 }
 
+// The model is a ~16 MB first load. A dropped connection used to leave the app
+// with dead buttons and no way back, so: one automatic retry, a timeout so a
+// hung fetch cannot stall the page, and a visible retry the person can press.
+function setModelWarning(on) {
+  const warn = el('modelWarn');
+  const retry = el('retryModel');
+  if (warn) warn.hidden = !on;
+  if (retry) retry.hidden = !on;
+}
+
+const withTimeout = (p, ms, what) => Promise.race([
+  p,
+  new Promise((_, reject) => setTimeout(() => reject(new Error(what + ' timed out')), ms)),
+]);
+
+let modelPromise = null;
+function ensureModel() {
+  if (state.session && state.head) return Promise.resolve(true);
+  if (modelPromise) return modelPromise;
+  modelPromise = (async () => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        await withTimeout(loadModels(), 90000, 'model load');
+        state.modelError = null;
+        setModelWarning(false);
+        return true;
+      } catch (err) {
+        state.modelError = err;
+        console.warn('clean stream: model load failed, attempt', attempt + 1, err);
+        if (attempt === 0) await new Promise((r) => setTimeout(r, 1500));
+      }
+    }
+    setModelWarning(true);
+    return false;
+  })().finally(() => { modelPromise = null; });
+  return modelPromise;
+}
+
 function preprocess(bitmap) {
   const w = bitmap.width, h = bitmap.height;
   const scale = 256 / Math.min(w, h);
@@ -92,6 +130,7 @@ function preprocess(bitmap) {
 }
 
 async function classify(bitmap) {
+  if (!state.session) throw new Error('model not loaded');
   const input = preprocess(bitmap);
   const feeds = {};
   feeds[state.session.inputNames[0]] = input;
@@ -245,6 +284,12 @@ function exportCsv() {
 async function handleImage(source) {
   if (state.busy) return;
   state.busy = true;
+  if (!(await ensureModel())) {
+    state.busy = false;
+    el('busy').hidden = true;
+    el('stage').classList.remove('is-busy');
+    return;
+  }
   el('busy').hidden = false;
   el('stage').classList.add('is-busy');
   el('verdict').hidden = true;          // never show a stale verdict while a new item is read
@@ -318,18 +363,13 @@ async function selftest() {
 }
 
 async function init() {
-  try {
-    await loadModels();
-  } catch (err) {
-    el('explain').textContent = 'Model failed to load: ' + err.message;
-    el('verdict').hidden = false;
-    return;
-  }
   renderAudit();
   el('file').addEventListener('change', (e) => { if (e.target.files[0]) handleImage(e.target.files[0]); });
   el('sampleBtn').addEventListener('click', handleSample);
   el('exportBtn').addEventListener('click', exportCsv);
   el('notThisBtn').addEventListener('click', markUnknown);
+  const retry = el('retryModel');
+  if (retry) retry.addEventListener('click', () => { setModelWarning(false); ensureModel(); });
   el('resetBtn').addEventListener('click', () => {
     state.log = []; saveLog(); renderAudit();
     el('verdict').hidden = true; el('preview').hidden = true; el('placeholder').hidden = false;
@@ -339,7 +379,8 @@ async function init() {
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
-  window.__app = { ready: true, state, classify, handleImage, selftest };
+  window.__app = { ready: true, state, classify, handleImage, selftest, ensureModel };
+  await ensureModel();
   if (location.hash === '#selftest') await selftest();
 }
 

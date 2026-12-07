@@ -48,7 +48,9 @@
       <label class="btn primary" for="file">Scan item</label>
       <input id="file" type="file" accept="image/*" capture="environment" hidden>
       <button class="btn ghost" id="sampleBtn" type="button">Try a sample</button>
+      <button class="btn ghost" id="retryModel" type="button" hidden>Retry loading the model</button>
     </div>
+    <p class="note" id="modelWarn" hidden>The model did not load. It is about a 15 MB first download, so this is usually a dropped connection. Press retry, or reload the page.</p>
 
     <div class="verdict" id="verdict" hidden>
       <div class="verdict-head">
