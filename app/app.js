@@ -163,6 +163,8 @@ function renderVerdict(res, stream) {
       <span class="v">${pct.toFixed(0)}%</span></div>`;
   }).join('');
 
+  const btn = el('notThisBtn');
+  if (btn) btn.disabled = false;
   const box = el('verdict');
   box.hidden = false;
   box.classList.remove('is-in');
@@ -177,6 +179,7 @@ function renderAudit() {
   const log = state.log;
   const accepted = log.filter((e) => e.verdict === 'accept').length;
   const contam = log.filter((e) => e.verdict === 'contaminant').length;
+  const flagged = log.filter((e) => e.verdict === 'unknown').length;
   const decided = accepted + contam;
   el('statScanned').textContent = log.length;
   el('statAccepted').textContent = accepted;
@@ -192,6 +195,25 @@ function renderAudit() {
       <span class="track"><span class="fill" style="--w:${((n / maxCount) * 100).toFixed(0)}%"></span></span>
       <span class="v">${n}</span></div>`).join('')
     || '<p class="note">No contaminants recorded yet for this browser.</p>';
+  el('flagged').textContent = flagged ? `${flagged} flagged as not recognised (left out of the rate)` : '';
+}
+
+/* The model only knows nine materials. If the user says the item is not one of
+ * them, keep the scan but drop it out of the rate: a wrong confident label must
+ * not turn into a wrong contamination number. */
+function markUnknown() {
+  if (!state.last) return;
+  const last = state.log[state.log.length - 1];
+  if (!last || last.verdict === 'unknown') return;
+  last.verdict = 'unknown';
+  last.corrected = true;
+  saveLog();
+  renderAudit();
+  const badge = el('badge');
+  badge.className = 'badge check';
+  badge.textContent = 'Not recognised';
+  el('explain').textContent = 'Logged as not one of the nine materials and left out of the rate. Sort this one by hand.';
+  el('notThisBtn').disabled = true;
 }
 
 function record(res, verdict) {
@@ -236,6 +258,7 @@ async function handleImage(source) {
 
     const res = await classify(bitmap);
     const verdict = renderVerdict(res, state.stream);
+    state.last = { res, verdict };
     record(res, verdict);
   } catch (err) {
     el('explain').textContent = 'That photo could not be read. Try another one, or a sample.';
@@ -306,6 +329,7 @@ async function init() {
   el('file').addEventListener('change', (e) => { if (e.target.files[0]) handleImage(e.target.files[0]); });
   el('sampleBtn').addEventListener('click', handleSample);
   el('exportBtn').addEventListener('click', exportCsv);
+  el('notThisBtn').addEventListener('click', markUnknown);
   el('resetBtn').addEventListener('click', () => {
     state.log = []; saveLog(); renderAudit();
     el('verdict').hidden = true; el('preview').hidden = true; el('placeholder').hidden = false;

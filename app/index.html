@@ -58,6 +58,10 @@
       <div class="material" id="material">—</div>
       <p class="explain" id="explain"></p>
       <div class="probs" id="probs"></div>
+      <div class="verdict-foot">
+        <button class="btn tiny ghost" id="notThisBtn" type="button">Not one of these</button>
+        <span class="note">The model knows nine materials. If this item is not one of them, say so and it stays out of the rate.</span>
+      </div>
     </div>
   </section>
 
@@ -77,6 +81,7 @@
     </div>
     <p class="note" id="rateNote">Rate is contaminants divided by items the model was confident about. Items it flags as uncertain are counted separately and left out of the rate.</p>
     <div class="bars" id="bars"></div>
+    <p class="note" id="flagged"></p>
     <p class="note" id="storageWarn" hidden>This browser will not let the app save the audit (storage is full or blocked). The counters above still work for this session; use Export CSV before closing the tab.</p>
   </section>
 </main>

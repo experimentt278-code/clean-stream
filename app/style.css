@@ -187,6 +187,8 @@ main{max-width:660px;margin:0 auto;padding:14px 20px 44px;display:grid;gap:18px}
 .verdict.is-in{animation:rise .5s var(--ease-out) both}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .verdict-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.verdict-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.verdict-foot .note{margin:0;flex:1 1 220px}
 .badge{
   font-size:11px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;padding:6px 11px;border-radius:999px;
   background:linear-gradient(180deg,#f7f9f8,#eef2f0);color:var(--muted);
