@@ -137,10 +137,10 @@ function verdictFor(res, stream) {
 function describe(res, stream, verdict) {
   const item = MATERIALS[res.material] || res.material.toLowerCase();
   if (verdict === 'check') return `Too close to call at ${(res.conf * 100).toFixed(0)}% confidence. Put it aside and check by hand.`;
-  if (verdict === 'accept') return `${cap(item)} belongs in the ${STREAMS[stream].toLowerCase()} stream. Accepted.`;
   const word = BIN_WORD[res.bin] || res.bin;
   const art = /^[aeiou]/i.test(word) ? 'an' : 'a';
-  return `${cap(item)} is ${art} ${word} material. In the ${STREAMS[stream].toLowerCase()} stream it contaminates the batch.`;
+  if (verdict === 'accept') return `This item is ${art} ${word} material and belongs in the ${STREAMS[stream].toLowerCase()} stream. Accepted.`;
+  return `This item is ${art} ${word} material, so it contaminates the ${STREAMS[stream].toLowerCase()} stream. It belongs in the ${word} stream.`;
 }
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const BIN_WORD = { recycle: 'recyclable', organic: 'organic', residual: 'residual' };
