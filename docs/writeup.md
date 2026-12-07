@@ -14,7 +14,7 @@
 
 Clean Stream puts the material decision at the point of disposal and turns it into a measurement. It names the material, says whether that item belongs in the stream being audited, and logs every scan into a contamination rate for that bin.
 
-**How we would know it worked.** Primary metric: **contaminants per 100 scanned items in a given bin over a week**, before and after the tool is in use, with the same bin and the same population of users. We would call it working if that number falls by a third over two weeks of real use and stays down. Secondary metrics: the share of scans the model is confident about (we want above 90% in the field, and we measure 91.8% at our current threshold), and the change in the top contaminating material after targeted signage, which the app names directly from its own log. If the rate does not fall, the tool has not worked, and that is the number we would report.
+**How we would know it worked.** Primary metric: **contaminants per 100 scanned items in a given bin over a week**, before and after the tool is in use, with the same bin and the same population of users. Our hypothesis, and it is a hypothesis until a pilot tests it, is that the number falls by about a third over two weeks of real use; we have no field data yet and we are not going to pretend otherwise. Secondary metrics: the share of scans the model is confident about (we want above 90% in the field, and we measure 91.8% at our current threshold), and the change in the top contaminating material after targeted signage, which the app names directly from its own log. If the rate does not fall, the tool has not worked, and that is the number we would report.
 
 ## What it is, and who it is for
 
@@ -31,7 +31,7 @@ Nothing is uploaded. The audit log lives in the browser's local storage, and the
 
 The classifier is a frozen MobileNetV2 backbone exported to ONNX, plus a small MLP head trained on its 1280-dimensional embeddings. The backbone runs in the browser through onnxruntime-web with the WebAssembly backend (single-threaded, SIMD), so inference is local.
 
-Training data is RealWaste: 4,752 real waste photos taken at a landfill, nine material classes. We split by photo (70/15/15), used horizontal flips of the training photos as augmentation, extracted embeddings once, and trained the head with a softmax loss and weight decay. The head is 1 MB of JSON, which is why the whole app ships without a server.
+Training data is RealWaste: 4,752 real waste photos taken at a landfill, nine material classes. We split by photo (70/15/15), used horizontal flips of the training photos as augmentation, extracted embeddings once, and trained the head with a softmax loss and weight decay. The head is 1 MB of JSON. Inference runs in the browser, which is why the app needs no server and the photo never leaves the device.
 
 The interesting part was not the accuracy, it was making the app refuse to guess. We measured the confidence curve on the held-out set and set the "check by hand" threshold at 0.6.
 
@@ -60,6 +60,16 @@ Per class, with the number of held-out photos in each:
 | Textile Trash | 48 | 83.3% | 87.0% |
 | Vegetation | 66 | 95.5% | 85.1% |
 
+The nine materials map to three streams, which is the app's product decision, not a property of the data: Cardboard, Glass, Metal, Paper and Plastic are **recycling**; Food Organics and Vegetation are **organic**; Miscellaneous Trash and Textile Trash are **residual**. Measured per stream on the same held-out set:
+
+| Stream | Held-out photos | Recall | Precision |
+| --- | --- | --- | --- |
+| Recycling | 466 | 97.6% | 96.4% |
+| Organic | 128 | 96.9% | 96.1% |
+| Residual | 123 | 82.9% | 87.9% |
+
+Residual is the weak stream, and it is the one where "Miscellaneous Trash" carries most of the errors: an item the model calls Plastic instead of Miscellaneous Trash goes to the recycling stream and is a false accept there.
+
 The confusions that matter are Metal with Plastic (10 and 8 photos), Glass with Metal and Plastic (7 and 6), and Food Organics with Vegetation (6). That is why the app shows the top three probabilities instead of one label, and why the stream decision is measured separately: for the person auditing a bin, "plastic or metal" rarely changes the verdict, but "is it organic" does.
 
 The confidence gate, measured on the same held-out set:
@@ -81,7 +91,7 @@ Runtime, measured rather than estimated:
 
 ## What it does not do
 
-- **Nine classes, no "other".** The model can only answer with one of the nine RealWaste materials. An item outside those classes (a battery, a nappy, a crisp packet, a coffee cup) will still get one of the nine labels. The 0.6 confidence gate catches some of these and says "check by hand", but not all of them. We did not add a tenth "unknown" class because we have no honest data to train it on; the right fix is a small set of out-of-distribution photos from the bins we would pilot in, and that is the next step.
+- **Nine classes, no "other".** The model can only answer with one of the nine RealWaste materials. An item outside those classes (a battery, a nappy, a crisp packet, a coffee cup) will still get one of the nine labels. The 0.6 gate catches some of these and says "check by hand", but softmax confidence is not a reliable out-of-distribution detector: a network can be confidently wrong on an unfamiliar object, and our calibration numbers are measured on in-distribution data only. This is the biggest technical risk in the project and we do not have a measurement of it yet. We did not add a tenth "unknown" class because we have no honest data to train it on; the right fix is a small set of out-of-distribution photos from the bins we would pilot in, and that is the next step.
 - **Domain shift.** RealWaste photos were taken at an Australian landfill, mostly single items on a plain background. A phone photo of a dirty item in a real bin is harder, and our held-out numbers come from the same dataset, so they are an upper bound on field accuracy. We say this rather than quote 84% as if it were field performance.
 - **Desktop numbers.** The 186 ms and 2.1 s were measured on a desktop CPU. A mid-range phone will be slower; we have not measured one yet and we are not going to claim a number we did not take.
 - **Browser support.** It needs WebAssembly SIMD, which current Chrome, Edge, Firefox and Safari all have. It has only been tested in Chrome.

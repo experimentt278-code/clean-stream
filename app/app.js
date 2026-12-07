@@ -28,10 +28,25 @@ const el = (id) => document.getElementById(id);
 const state = { stream: 'recycle', head: null, session: null, log: loadLog(), busy: false };
 
 function loadLog() {
-  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch { return []; }
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (!Array.isArray(raw)) return [];
+    // keep only entries that match the current shape, so an older or corrupt
+    // store degrades instead of breaking the counters
+    return raw.filter((e) => e && typeof e.material === 'string' && typeof e.t === 'string');
+  } catch { return []; }
 }
 function saveLog() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(state.log)); } catch {}
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state.log));
+    state.storageOk = true;
+  } catch (err) {
+    // Quota or private-mode failure: the scan still counts on screen, but say so
+    // rather than letting the audit quietly stop persisting.
+    state.storageOk = false;
+    const n = el('storageWarn');
+    if (n) n.hidden = false;
+  }
 }
 
 /* ---------- model ---------- */
