@@ -10,7 +10,7 @@
  *   - Everything else (model, wasm, script, styles) is cache-first and gets
  *     refreshed in the background when the network is available.
  */
-const CACHE = 'cleanstream-v2';
+const CACHE = 'cleanstream-v3';
 const CORE = [
   './',
   './index.html',

@@ -271,8 +271,13 @@ footer p{margin:0}
   .stat .n{font-size:24px}
   footer{font-size:12px}
 }
-@media (max-width:460px){
+/* the four audit stats have a ~445px min-content, so between a phone and a
+   tablet window they pushed the card past the viewport and clipped the stream
+   chips; two columns cover the whole gap */
+@media (max-width:520px){
   .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:460px){
   .top h1{font-size:25px}
   .prob,.bar{grid-template-columns:104px 1fr 40px}
   .material{font-size:23px}
