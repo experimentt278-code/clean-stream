@@ -16,6 +16,25 @@ Clean Stream puts the material decision at the point of disposal and turns it in
 
 **How we would know it worked.** Primary metric: **contaminants per 100 scanned items in a given bin over a week**, before and after the tool is in use, with the same bin and the same population of users. Our hypothesis, and it is a hypothesis until a pilot tests it, is that the number falls by about a third over two weeks of real use; we have no field data yet and we are not going to pretend otherwise. Secondary metrics: the share of scans the model is confident about (we want above 90% in the field, and we measure 91.8% at our current threshold), and the change in the top contaminating material after targeted signage, which the app names directly from its own log. If the rate does not fall, the tool has not worked, and that is the number we would report.
 
+## What it is worth, with the arithmetic shown
+
+Our measured signal is a rate, not a dollar figure, and we would rather show the arithmetic than invent a saving. Two sourced anchors:
+
+- Collecting recyclables costs about **$686 per ton**, and a contaminated load that has to be disposed of costs about **$80 per ton** to tip, so a contaminated load can cost as much as **$766 per ton** ([California Management Review, 2023, on New York City data](https://cmr.berkeley.edu/2023/05/america-s-broken-recycling-system/)).
+- Contamination costs US material recovery facilities **at least $300 million a year** in extra labour, processing and machinery repairs (same source).
+
+A worked example, with every input labelled as either measured or assumed:
+
+| Input | Value | Where it comes from |
+| --- | --- | --- |
+| Recycling put out by a 120-unit building | ~0.6 tonnes a week | **Assumed**: about 1.5 lb of recyclables per unit per day. We have not measured a building's tonnage. |
+| Inbound contamination | 17% by weight | Measured nationally by The Recycling Partnership (above) |
+| Contamination caught by scanning at the bin | a third | **Our hypothesis**, untested until a pilot runs |
+| Contaminated material that stops being tipped | ~34 kg a week, ~1.8 tonnes a year | Arithmetic on the three rows above |
+| Disposal avoided on that material | ~$140 a year at $80 a tonne | Arithmetic |
+
+That disposal figure is small, and we are not going to dress it up. The money in contamination is not the tipping fee, it is the load that gets rejected or surcharged at up to $766 a tonne, and the fee schedule a hauler writes into a contract after a bad month. That is why our primary metric is the contamination rate and not a projected saving: the rate is the number this tool can actually measure, and the money follows the rate.
+
 ## What it is, and who it is for
 
 Clean Stream is a browser app with no backend. The person holding the phone is a building manager, a caretaker, a cleaner, a teacher or a volunteer at a drop-off point: someone responsible for a bin who has no audit budget and no hardware.
