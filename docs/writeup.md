@@ -10,7 +10,7 @@
 
 ![Clean Stream scanning a towel while auditing the recycling stream: the verdict reads Contaminant at 99.9 percent confidence, then a plastic tray reads Accepted](https://experimentt278-code.github.io/clean-stream/media/scan.gif)
 
-*Recorded from the app, not staged: a towel put in front of the recycling stream is caught as a contaminant, then a plastic tray is accepted. Two scans, about six seconds, no sound.*
+*Recorded from the app itself, using two of its built-in RealWaste sample photos: a towel scanned against the recycling stream comes back a contaminant, then a plastic tray comes back accepted. Two scans, about seven seconds, no sound.*
 
 ## The waste problem, and how we would measure success
 
