@@ -8,6 +8,14 @@
 - Every scan updates a contamination rate for that bin, so the person who owns the bin can see the number move and see which materials are causing it.
 - The model runs in the browser. No account, no upload, no server, and it keeps working after the first load with no signal.
 
+## Judge this in 60 seconds
+
+1. Open [the app](https://experimentt278-code.github.io/clean-stream/app/index.html), on a phone or a laptop.
+2. Tap **Try a sample** (or **Scan item** and choose a photo). You get the material, the verdict for the stream being audited, and the top three probabilities with their confidences.
+3. Scan two or three more. The Stream audit underneath counts scanned, accepted and contaminants, shows the contamination rate and names the materials causing it, and **Export CSV** hands you the log.
+
+No account and no upload: the model runs in the page, so there is no server and nothing to send it. If you would rather watch before clicking, the clip below is the same loop, recorded.
+
 ![Clean Stream scanning a towel while auditing the recycling stream: the verdict reads Contaminant at 99.9 percent confidence, then a plastic tray reads Accepted](https://experimentt278-code.github.io/clean-stream/media/scan.gif)
 
 *Recorded from the app itself, using two of its built-in RealWaste sample photos: a towel scanned against the recycling stream comes back a contaminant, then a plastic tray comes back accepted. Two scans, about seven seconds, no sound.*
